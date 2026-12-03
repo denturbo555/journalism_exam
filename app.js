@@ -316,14 +316,21 @@ function loadQuestion(index) {
 
     if (mode === 'exam' && !isExamFinished) {
         resultBox.classList.add('hidden');
+        referenceBox.classList.add('hidden');
         showAnswerBtn.style.display = 'none';
         checkBtn.textContent = currentIndex === activeQuestions.length - 1 ? 'Завершить экзамен' : 'Сохранить и далее';
     } else {
         if (userAnswers[q.id]?.isChecked || isExamFinished) {
-            if (userAnswers[q.id]) showResultUI(userAnswers[q.id]);
-            else resultBox.classList.add('hidden');
+            if (userAnswers[q.id]) {
+                showResultUI(userAnswers[q.id]);
+                referenceBox.classList.remove('hidden');
+            } else {
+                resultBox.classList.add('hidden');
+                referenceBox.classList.add('hidden');
+            }
         } else {
             resultBox.classList.add('hidden');
+            referenceBox.classList.add('hidden');
         }
         showAnswerBtn.style.display = 'inline-flex';
         checkBtn.innerHTML = '<i class="fa-solid fa-check"></i> Проверить ответ';
@@ -400,22 +407,29 @@ async function checkCurrentAnswer() {
 
 function showResultUI(data) {
     resultBox.classList.remove('hidden');
-    const percentage = data.totalKeywords > 0 ? (data.matchedCount / data.totalKeywords) * 100 : 0;
-    scoreBadge.textContent = `${data.matchedCount} / ${data.totalKeywords} терминов`;
+    
+    const semPercent = data.semanticScore ? Math.round(data.semanticScore * 100) : 0;
 
     resultHeader.className = 'result-header';
-    if (percentage >= 70) {
+    if (data.isCorrect) {
         resultHeader.classList.add('success');
         resultIcon.className = 'fa-solid fa-circle-check';
-        resultTitle.textContent = 'Отличный ответ! Большинство ключевых терминов найдено.';
-    } else if (percentage >= 40) {
-        resultHeader.classList.add('partial');
-        resultIcon.className = 'fa-solid fa-triangle-exclamation';
-        resultTitle.textContent = 'Хорошо, но можно добавить еще ключевых понятий.';
+        resultTitle.textContent = semPercent >= 45 
+            ? `Ответ засчитан верно! (Смысловое сходство с лекцией: ${semPercent}%)` 
+            : 'Отличный ответ! Смысл передан правильно.';
+        scoreBadge.textContent = semPercent >= 45 ? `ИИ-сходство: ${semPercent}%` : `${data.matchedCount} / ${data.totalKeywords} терминов`;
     } else {
-        resultHeader.classList.add('fail');
-        resultIcon.className = 'fa-solid fa-circle-xmark';
-        resultTitle.textContent = 'Недостаточно ключевых терминов.';
+        const percentage = data.totalKeywords > 0 ? (data.matchedCount / data.totalKeywords) * 100 : 0;
+        if (percentage >= 35) {
+            resultHeader.classList.add('partial');
+            resultIcon.className = 'fa-solid fa-triangle-exclamation';
+            resultTitle.textContent = 'Хорошо, но можно добавить еще ключевых понятий.';
+        } else {
+            resultHeader.classList.add('fail');
+            resultIcon.className = 'fa-solid fa-circle-xmark';
+            resultTitle.textContent = 'Недостаточно ключевых терминов.';
+        }
+        scoreBadge.textContent = `${data.matchedCount} / ${data.totalKeywords} терминов`;
     }
 
     keywordsList.innerHTML = '';
@@ -439,7 +453,14 @@ function finishExam() {
     
     activeQuestions.forEach(q => {
         if (!userAnswers[q.id]) {
-            userAnswers[q.id] = { answer: '', matchedCount: 0, totalKeywords: q.keywords.length, isChecked: true };
+            userAnswers[q.id] = { 
+                answer: '', 
+                matchedCount: 0, 
+                totalKeywords: q.keywords.length, 
+                keywordStatus: q.keywords.map(kw => ({ keyword: kw, matched: false })), 
+                isCorrect: false, 
+                isChecked: true 
+            };
         } else if (!userAnswers[q.id].isChecked) {
             const text = (userAnswers[q.id].answer || '').toLowerCase();
             let matchedCount = 0;
@@ -448,23 +469,29 @@ function finishExam() {
                 if (isMatched) matchedCount++;
                 return { keyword: kw, matched: isMatched };
             });
+            let altMatched = false;
+            if (q.alternatives && q.alternatives.length > 0) {
+                altMatched = q.alternatives.some(alt => text.includes(alt.toLowerCase()));
+            }
             userAnswers[q.id].matchedCount = matchedCount;
             userAnswers[q.id].totalKeywords = q.keywords.length;
             userAnswers[q.id].keywordStatus = keywordStatus;
+            userAnswers[q.id].isCorrect = altMatched || (matchedCount >= Math.max(1, Math.ceil(q.keywords.length * 0.35)));
             userAnswers[q.id].isChecked = true;
         }
     });
 
-    let totalMatched = 0;
-    let totalPossible = 0;
+    let correctCount = 0;
+    const totalQ = activeQuestions.length;
     activeQuestions.forEach(q => {
-        totalMatched += (userAnswers[q.id]?.matchedCount || 0);
-        totalPossible += q.keywords.length;
+        if (userAnswers[q.id]?.isCorrect) {
+            correctCount++;
+        }
     });
 
-    const percent = totalPossible > 0 ? Math.round((totalMatched / totalPossible) * 100) : 0;
+    const percent = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
     resPercent.textContent = `${percent}%`;
-    resFraction.textContent = `${totalMatched} / ${totalPossible} терминов`;
+    resFraction.textContent = `${correctCount} / ${totalQ} вопросов верно`;
 
     if (percent >= 80) {
         gradeBadge.textContent = 'Отлично (5)';
