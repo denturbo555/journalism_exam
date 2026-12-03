@@ -1,0 +1,239 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер: Экзамен по жанрам журналистики (Платонус)</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Шапка приложения -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo" id="headerLogo" title="На главную">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Жанры журналистики</h1>
+                        <span>Экзаменационный тренажер</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-circle-icon" id="cheatSheetHeaderBtn" title="Шпаргалка по лекциям">
+                        <i class="fa-solid fa-book-open"></i>
+                    </button>
+                    <button class="btn-circle-icon" id="themeToggleBtn" title="Сменить тему">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-wrapper">
+            <!-- ЭКРАН 1: Главное меню / Настройка -->
+            <section id="startScreen" class="screen active">
+                <div class="main-card">
+                    <div class="badge-pill">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>24 вопроса по всем лекциям • Свободный ввод ответов</span>
+                    </div>
+
+                    <h2 class="hero-title">Подготовка к экзамену в Платонусе</h2>
+                    <p class="hero-subtitle">
+                        Выберите режим подготовки: тренируйтесь со свободной проверкой ключевых слов или пройдите симуляцию реального экзамена с таймером.
+                    </p>
+
+                    <!-- Выбор режима -->
+                    <div class="mode-cards-grid">
+                        <div class="mode-card selected" data-mode="practice" id="modeCardPractice">
+                            <div class="mode-card-icon bulb-icon">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div class="mode-card-body">
+                                <h3 class="mode-card-title">Режим «Обучение / Тренажер»</h3>
+                                <p class="mode-card-desc">
+                                    Вводите ответ своими словами. Система мгновенно проверяет наличие ключевых терминов и показывает эталон.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mode-card" data-mode="exam" id="modeCardExam">
+                            <div class="mode-card-icon timer-icon">
+                                <i class="fa-solid fa-stopwatch"></i>
+                            </div>
+                            <div class="mode-card-body">
+                                <h3 class="mode-card-title">Режим «Экзамен»</h3>
+                                <p class="mode-card-desc">
+                                    Симуляция реального экзамена с таймером. Все ответы оцениваются в конце с выдачей итогового балла.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Настройки и действия -->
+                    <div class="bottom-section">
+                        <div class="settings-column">
+                            <h4 class="settings-title">Настройки</h4>
+                            <label class="custom-checkbox-row">
+                                <input type="checkbox" id="shuffleQuestionsCheck">
+                                <span class="custom-checkbox-box">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+                                <span class="checkbox-text">Перемешивать порядок вопросов</span>
+                            </label>
+                        </div>
+
+                        <div class="actions-column">
+                            <button class="btn-primary-gradient" id="startBtn">
+                                <span>Начать подготовку</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button class="btn-secondary-outline" id="openCheatSheetBtn">
+                                <i class="fa-solid fa-book-open"></i> Открыть шпаргалку
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ЭКРАН 2: Тестирование / Тренажер -->
+            <section id="quizScreen" class="screen">
+                <div class="main-card quiz-card">
+                    <div class="quiz-header">
+                        <div class="quiz-meta">
+                            <span class="mode-badge" id="quizModeBadge">Обучение</span>
+                            <span class="question-counter-badge" id="questionCounter">Вопрос 1 из 24</span>
+                        </div>
+                        <div class="timer" id="timerBox">
+                            <i class="fa-regular fa-clock"></i> <span id="timer">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+
+                    <div class="question-category-tag" id="questionCategory">Категория</div>
+                    <h2 class="question-title" id="questionText">Текст вопроса...</h2>
+
+                    <div class="input-container">
+                        <label for="userAnswer">Ваш развернутый ответ:</label>
+                        <textarea id="userAnswer" placeholder="Введите ваш ответ своими словами, используя термины лекций..." rows="5"></textarea>
+                    </div>
+
+                    <div class="action-buttons" id="actionButtonsRow">
+                        <button class="btn btn-primary" id="checkBtn">
+                            <i class="fa-solid fa-check"></i> Проверить ответ
+                        </button>
+                        <button class="btn btn-outline" id="showAnswerBtn">
+                            <i class="fa-solid fa-eye"></i> Показать эталон
+                        </button>
+                    </div>
+
+                    <!-- Блок результатов проверки -->
+                    <div class="result-box hidden" id="resultBox">
+                        <div class="result-header" id="resultHeader">
+                            <i class="fa-solid fa-circle-check" id="resultIcon"></i>
+                            <span id="resultTitle">Результат проверки</span>
+                            <span id="scoreBadge" class="score-badge">0 / 0</span>
+                        </div>
+
+                        <div class="keywords-analysis">
+                            <h4>Анализ ключевых слов и терминов:</h4>
+                            <div class="keywords-list" id="keywordsList"></div>
+                        </div>
+
+                        <div class="reference-answer-box" id="referenceBox">
+                            <h4><i class="fa-solid fa-book-open"></i> Эталонный ответ из лекций:</h4>
+                            <p id="referenceText"></p>
+                        </div>
+                    </div>
+
+                    <!-- Навигация по вопросам -->
+                    <div class="quiz-controls-bar">
+                        <button class="btn btn-control btn-secondary-pill" id="prevBtn">
+                            <i class="fa-solid fa-arrow-left"></i> Назад
+                        </button>
+                        <button class="btn btn-control btn-exit-pill" id="exitQuizBtn">
+                            <i class="fa-solid fa-house"></i> На главную
+                        </button>
+                        <button class="btn btn-control btn-primary-pill" id="nextBtn">
+                            Далее <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="nav-grid-panel" id="navGridPanel">
+                        <div class="nav-grid-top">
+                            <span class="nav-grid-title">Навигация по вопросам:</span>
+                            <span class="nav-grid-stats" id="answeredStats">0 / 24 отвечено</span>
+                        </div>
+                        <div class="nav-grid-cells" id="questionNavGrid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ЭКРАН 3: Результаты экзамена -->
+            <section id="resultsScreen" class="screen">
+                <div class="main-card results-card">
+                    <div class="score-circle">
+                        <span class="score-percent" id="resPercent">0%</span>
+                        <span class="score-fraction" id="resFraction">0 / 24</span>
+                    </div>
+
+                    <div class="grade-pill grade-5" id="gradeBadge">Отлично</div>
+                    <p class="grade-description" id="gradeMessage">Вы успешно завершили экзаменационный тест!</p>
+
+                    <div class="action-buttons" style="justify-content: center; margin-top: 20px;">
+                        <button class="btn btn-primary" id="finishExamReviewBtn">
+                            <i class="fa-solid fa-list-check"></i> Посмотреть ответы и эталоны
+                        </button>
+                        <button class="btn btn-outline" id="resultsHomeBtn">
+                            <i class="fa-solid fa-house"></i> На главную
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Шпаргалка -->
+    <div class="modal-overlay" id="cheatSheetModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-book-open"></i> Шпаргалка по лекциям (Все вопросы)</h3>
+                <button class="modal-close" id="closeCheatSheetBtn">&times;</button>
+            </div>
+            <div class="modal-search">
+                <input type="text" id="cheatSheetSearchInput" placeholder="Поиск по вопросам или терминам...">
+            </div>
+            <div class="modal-body" id="cheatSheetList">
+                <!-- Динамический список -->
+            </div>
+        </div>
+    </div>
+
+    <!-- КАСТОМНОЕ МОДАЛЬНОЕ ОКНО (Alert / Confirm) -->
+    <div class="modal-overlay" id="customDialogModal">
+        <div class="modal-card dialog-card" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3 id="dialogTitle">Подтвердите действие</h3>
+                <button class="modal-close" id="dialogCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="dialogMessage" style="font-size: 15px; color: var(--text-color);">Текст сообщения...</p>
+            </div>
+            <div class="modal-footer" id="dialogFooter" style="padding: 15px 25px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-outline" id="dialogCancelBtn" style="display: none;">Отмена</button>
+                <button class="btn btn-primary" id="dialogOkBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
