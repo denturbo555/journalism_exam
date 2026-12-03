@@ -3,104 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тренажер: Экзамен по жанрам журналистики (Платонус)</title>
+    <title>Жанры журналистики — Экзаменационный тренажер</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div class="app-container">
-        <!-- Шапка приложения -->
+        <!-- App Header -->
         <header class="app-header">
             <div class="header-content">
                 <div class="logo" id="headerLogo" title="На главную">
-                    <div class="logo-icon">
-                        <i class="fa-solid fa-graduation-cap"></i>
+                    <div class="logo-icon" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px;">
+                        <i class="fa-solid fa-graduation-cap" style="font-size: 20px;"></i>
                     </div>
                     <div class="logo-text">
-                        <h1>Жанры журналистики</h1>
+                        <h1 id="headerTitle">Жанры журналистики</h1>
                         <span>Экзаменационный тренажер</span>
                     </div>
                 </div>
+
                 <div class="header-actions">
-                    <button class="btn-circle-icon" id="cheatSheetHeaderBtn" title="Шпаргалка по лекциям">
-                        <i class="fa-solid fa-book-open"></i>
+                    <button class="btn-circle-icon" id="searchBtn" title="Шпаргалка / Поиск по вопросам">
+                        <i class="fa-solid fa-book" style="font-size: 16px;"></i>
                     </button>
-                    <button class="btn-circle-icon" id="themeToggleBtn" title="Сменить тему">
-                        <i class="fa-solid fa-moon"></i>
+                    <button class="btn-circle-icon" id="themeToggleBtn" title="Переключить тему">
+                        <i class="fa-solid fa-moon" style="font-size: 16px;"></i>
                     </button>
                 </div>
             </div>
         </header>
 
         <main class="main-wrapper">
-            <!-- ЭКРАН 1: Главное меню / Настройка -->
+            <!-- Screen 1: Start / Setup Screen -->
             <section id="startScreen" class="screen active">
                 <div class="main-card">
+                    <!-- Top Badge -->
                     <div class="badge-pill">
-                        <i class="fa-solid fa-sparkles"></i>
-                        <span>24 вопроса по всем лекциям • Свободный ввод ответов</span>
+                        <svg class="badge-sparkle-svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                            <path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.6-6.2 4.6 2.3-7.3-6.1-4.5h7.6z"></path>
+                        </svg>
+                        <span id="badgeText">24 уникальных вопроса • Свободный ввод ответов</span>
                     </div>
 
-                    <h2 class="hero-title">Подготовка к экзамену в Платонусе</h2>
-                    <p class="hero-subtitle">
-                        Выберите режим подготовки: тренируйтесь со свободной проверкой ключевых слов или пройдите симуляцию реального экзамена с таймером.
+                    <h2 class="hero-title" id="heroTitle">Тестирование по жанрам современной журналистики</h2>
+                    <p class="hero-subtitle" id="heroSubtitle">
+                        Подготовка к письменному экзамену в Платонусе. Вводите развернутый ответ своими словами — система проверит наличие ключевых терминов лекций.
                     </p>
 
-                    <!-- Выбор режима -->
+                    <!-- Mode Cards Grid -->
                     <div class="mode-cards-grid">
                         <div class="mode-card selected" data-mode="practice" id="modeCardPractice">
                             <div class="mode-card-icon bulb-icon">
-                                <i class="fa-solid fa-lightbulb"></i>
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 18h6"></path>
+                                    <path d="M10 22h4"></path>
+                                    <path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"></path>
+                                </svg>
                             </div>
                             <div class="mode-card-body">
-                                <h3 class="mode-card-title">Режим «Обучение / Тренажер»</h3>
+                                <h3 class="mode-card-title">Режим «Обучение»</h3>
                                 <p class="mode-card-desc">
-                                    Вводите ответ своими словами. Система мгновенно проверяет наличие ключевых терминов и показывает эталон.
+                                    Моментальная проверка ключевых терминов и показ эталона сразу при вводе. Идеально для запоминания.
                                 </p>
                             </div>
                         </div>
 
                         <div class="mode-card" data-mode="exam" id="modeCardExam">
                             <div class="mode-card-icon timer-icon">
-                                <i class="fa-solid fa-stopwatch"></i>
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="13" r="8"></circle>
+                                    <path d="M12 9v4l2.5 2.5"></path>
+                                    <path d="M12 2v2"></path>
+                                    <path d="M8 2h8"></path>
+                                </svg>
                             </div>
                             <div class="mode-card-body">
                                 <h3 class="mode-card-title">Режим «Экзамен»</h3>
                                 <p class="mode-card-desc">
-                                    Симуляция реального экзамена с таймером. Все ответы оцениваются в конце с выдачей итогового балла.
+                                    Реальное тестирование с таймером (симуляция экзамена в Платонусе). Оценка по 5-балльной шкале в конце.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Настройки и действия -->
+                    <!-- Bottom Settings & Actions Section -->
                     <div class="bottom-section">
                         <div class="settings-column">
                             <h4 class="settings-title">Настройки</h4>
-                            <label class="custom-checkbox-row">
-                                <input type="checkbox" id="shuffleQuestionsCheck">
-                                <span class="custom-checkbox-box">
-                                    <i class="fa-solid fa-check"></i>
-                                </span>
-                                <span class="checkbox-text">Перемешивать порядок вопросов</span>
-                            </label>
+                            
+                            <div class="count-selector-row">
+                                <span class="count-label">Количество вопросов:</span>
+                                <div class="custom-select-wrapper" id="countDropdownWrapper">
+                                    <button type="button" class="custom-select-trigger" id="countDropdownTrigger">
+                                        <span id="selectedCountLabel">Все вопросы (24)</span>
+                                        <span class="select-chevron" id="countDropdownChevron">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg>
+                                        </span>
+                                    </button>
+                                    <div class="custom-dropdown-menu" id="countDropdownMenu">
+                                        <div class="dropdown-item active" data-value="all">
+                                            <span class="item-text">Все вопросы (24)</span>
+                                            <span class="item-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                        </div>
+                                        <div class="dropdown-item" data-value="10">
+                                            <span class="item-text">10 случайных вопросов</span>
+                                            <span class="item-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                        </div>
+                                        <div class="dropdown-item" data-value="15">
+                                            <span class="item-text">15 случайных вопросов</span>
+                                            <span class="item-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="questionCountSelect" value="all">
+                                </div>
+                            </div>
+
+                            <div class="checkbox-list">
+                                <label class="custom-checkbox-row">
+                                    <input type="checkbox" id="shuffleQuestionsCheck">
+                                    <span class="custom-checkbox-box">
+                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </span>
+                                    <span class="checkbox-text">Перемешивать порядок вопросов</span>
+                                </label>
+                            </div>
                         </div>
 
+                        <!-- Action buttons column -->
                         <div class="actions-column">
                             <button class="btn-primary-gradient" id="startBtn">
-                                <span>Начать подготовку</span>
-                                <i class="fa-solid fa-arrow-right"></i>
+                                <span>Начать тестирование</span>
+                                <span class="btn-arrow">▶</span>
                             </button>
-                            <button class="btn-secondary-outline" id="openCheatSheetBtn">
-                                <i class="fa-solid fa-book-open"></i> Открыть шпаргалку
+                            <button class="btn-secondary-outline" id="openSearchFromHomeBtn">
+                                <span>Открыть шпаргалку</span>
                             </button>
                         </div>
                     </div>
                 </div>
             </section>
 
-
-            <!-- ЭКРАН 2: Тестирование / Тренажер -->
+            <!-- Screen 2: Quiz Screen -->
             <section id="quizScreen" class="screen">
                 <div class="main-card quiz-card">
                     <div class="quiz-header">
@@ -159,7 +209,7 @@
                             <i class="fa-solid fa-arrow-left"></i> Назад
                         </button>
                         <button class="btn btn-control btn-exit-pill" id="exitQuizBtn">
-                            <i class="fa-solid fa-house"></i> На главную
+                            <i class="fa-solid fa-flag-checkered"></i> Завершить
                         </button>
                         <button class="btn btn-control btn-primary-pill" id="nextBtn">
                             Далее <i class="fa-solid fa-arrow-right"></i>
@@ -176,7 +226,7 @@
                 </div>
             </section>
 
-            <!-- ЭКРАН 3: Результаты экзамена -->
+            <!-- Screen 3: Results Screen -->
             <section id="resultsScreen" class="screen">
                 <div class="main-card results-card">
                     <div class="score-circle">
@@ -200,7 +250,7 @@
         </main>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: Шпаргалка -->
+    <!-- МОДАЛЬНОЕ ОКНО: Шпаргалка / Поиск -->
     <div class="modal-overlay" id="cheatSheetModal">
         <div class="modal-card">
             <div class="modal-header">
@@ -218,7 +268,7 @@
 
     <!-- КАСТОМНОЕ МОДАЛЬНОЕ ОКНО (Alert / Confirm) -->
     <div class="modal-overlay" id="customDialogModal">
-        <div class="modal-card dialog-card" style="max-width: 450px;">
+        <div class="modal-card dialog-card">
             <div class="modal-header">
                 <h3 id="dialogTitle">Подтвердите действие</h3>
                 <button class="modal-close" id="dialogCloseBtn">&times;</button>
@@ -226,7 +276,7 @@
             <div class="modal-body">
                 <p id="dialogMessage" style="font-size: 15px; color: var(--text-color);">Текст сообщения...</p>
             </div>
-            <div class="modal-footer" id="dialogFooter" style="padding: 15px 25px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
+            <div class="modal-footer" id="dialogFooter" style="padding: 15px 25px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px;">
                 <button class="btn btn-outline" id="dialogCancelBtn" style="display: none;">Отмена</button>
                 <button class="btn btn-primary" id="dialogOkBtn">OK</button>
             </div>

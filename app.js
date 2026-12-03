@@ -15,11 +15,12 @@ const modeCardPractice = document.getElementById('modeCardPractice');
 const modeCardExam = document.getElementById('modeCardExam');
 const startBtn = document.getElementById('startBtn');
 const shuffleQuestionsCheck = document.getElementById('shuffleQuestionsCheck');
+const questionCountSelect = document.getElementById('questionCountSelect');
 
 const headerLogo = document.getElementById('headerLogo');
 const themeToggleBtn = document.getElementById('themeToggleBtn');
-const cheatSheetHeaderBtn = document.getElementById('cheatSheetHeaderBtn');
-const openCheatSheetBtn = document.getElementById('openCheatSheetBtn');
+const searchBtn = document.getElementById('searchBtn');
+const openSearchFromHomeBtn = document.getElementById('openSearchFromHomeBtn');
 const cheatSheetModal = document.getElementById('cheatSheetModal');
 const closeCheatSheetBtn = document.getElementById('closeCheatSheetBtn');
 const cheatSheetSearchInput = document.getElementById('cheatSheetSearchInput');
@@ -132,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     loadQuestionsData();
     setupEventListeners();
+    setupDropdowns();
 });
 
 function loadQuestionsData() {
@@ -142,6 +144,36 @@ function loadQuestionsData() {
         renderCheatSheet(allQuestions);
     } catch (error) {
         console.error('Ошибка загрузки вопросов:', error);
+    }
+}
+
+function setupDropdowns() {
+    const countDropdownTrigger = document.getElementById('countDropdownTrigger');
+    const countDropdownMenu = document.getElementById('countDropdownMenu');
+    const selectedCountLabel = document.getElementById('selectedCountLabel');
+
+    if (countDropdownTrigger && countDropdownMenu) {
+        countDropdownTrigger.addEventListener('click', () => {
+            countDropdownMenu.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!countDropdownTrigger.contains(e.target) && !countDropdownMenu.contains(e.target)) {
+                countDropdownMenu.classList.remove('open');
+            }
+        });
+
+        const dropdownItems = countDropdownMenu.querySelectorAll('.dropdown-item');
+        dropdownItems.forEach(item => {
+            item.addEventListener('click', () => {
+                dropdownItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                const val = item.getAttribute('data-value');
+                questionCountSelect.value = val;
+                selectedCountLabel.textContent = item.querySelector('.item-text').textContent;
+                countDropdownMenu.classList.remove('open');
+            });
+        });
     }
 }
 
@@ -162,8 +194,8 @@ function setupEventListeners() {
     headerLogo.addEventListener('click', goHome);
     themeToggleBtn.addEventListener('click', toggleTheme);
 
-    cheatSheetHeaderBtn.addEventListener('click', openCheatSheet);
-    openCheatSheetBtn.addEventListener('click', openCheatSheet);
+    searchBtn.addEventListener('click', openCheatSheet);
+    openSearchFromHomeBtn.addEventListener('click', openCheatSheet);
     closeCheatSheetBtn.addEventListener('click', closeCheatSheet);
     cheatSheetModal.addEventListener('click', (e) => {
         if (e.target === cheatSheetModal) closeCheatSheet();
@@ -185,8 +217,10 @@ function setupEventListeners() {
     prevBtn.addEventListener('click', () => navigateQuestion(-1));
     nextBtn.addEventListener('click', () => navigateQuestion(1));
     exitQuizBtn.addEventListener('click', async () => {
-        const confirmed = await showCustomConfirm('Прервать подготовку и вернуться на главную?', 'Подтверждение');
-        if (confirmed) goHome();
+        const confirmed = await showCustomConfirm('Завершить тест и посмотреть итоговые результаты?', 'Завершение теста');
+        if (confirmed) {
+            finishExam();
+        }
     });
 
     resultsHomeBtn.addEventListener('click', goHome);
@@ -195,6 +229,19 @@ function setupEventListeners() {
         loadQuestion(0);
         showScreen(quizScreen);
     });
+
+    const subjectBtnMod1 = document.getElementById('subjectBtnMod1');
+    const subjectBtnMod2 = document.getElementById('subjectBtnMod2');
+    if (subjectBtnMod1 && subjectBtnMod2) {
+        subjectBtnMod1.addEventListener('click', () => {
+            subjectBtnMod1.classList.add('active');
+            subjectBtnMod2.classList.remove('active');
+        });
+        subjectBtnMod2.addEventListener('click', () => {
+            subjectBtnMod2.classList.add('active');
+            subjectBtnMod1.classList.remove('active');
+        });
+    }
 }
 
 function startQuiz() {
@@ -203,11 +250,19 @@ function startQuiz() {
         return;
     }
 
-    activeQuestions = [...allQuestions];
+    let countSetting = questionCountSelect.value;
+    let pool = [...allQuestions];
+
     if (shuffleQuestionsCheck.checked) {
-        activeQuestions.sort(() => Math.random() - 0.5);
+        pool.sort(() => Math.random() - 0.5);
     }
 
+    if (countSetting !== 'all') {
+        const limit = parseInt(countSetting, 10);
+        pool = pool.slice(0, limit);
+    }
+
+    activeQuestions = pool;
     currentIndex = 0;
     userAnswers = {};
     isExamFinished = false;
@@ -317,9 +372,17 @@ async function checkCurrentAnswer() {
         return { keyword: kw, matched: isMatched };
     });
 
+    let altMatched = false;
+    if (q.alternatives && q.alternatives.length > 0) {
+        altMatched = q.alternatives.some(alt => text.includes(alt.toLowerCase()));
+    }
+
+    const isCorrect = altMatched || (matchedCount >= Math.max(1, Math.ceil(keywords.length * 0.35)));
+
     data.matchedCount = matchedCount;
     data.totalKeywords = keywords.length;
     data.keywordStatus = keywordStatus;
+    data.isCorrect = isCorrect;
     data.isChecked = true;
 
     if (mode === 'exam' && !isExamFinished) {
@@ -439,10 +502,20 @@ function renderNavGrid() {
 function updateNavGrid() {
     const items = questionNavGrid.querySelectorAll('.nav-item');
     items.forEach((item, idx) => {
-        item.classList.remove('active', 'answered');
+        item.classList.remove('active', 'answered', 'correct', 'wrong');
         if (idx === currentIndex) item.classList.add('active');
         const qId = activeQuestions[idx].id;
-        if (userAnswers[qId]?.isChecked) item.classList.add('answered');
+        const ans = userAnswers[qId];
+        if (ans?.isChecked) {
+            if (mode === 'exam' && !isExamFinished) {
+                item.classList.add('answered');
+            } else {
+                if (ans.isCorrect) item.classList.add('correct');
+                else item.classList.add('wrong');
+            }
+        } else if (ans?.answer && mode === 'exam') {
+            item.classList.add('answered');
+        }
     });
 }
 
@@ -482,7 +555,6 @@ function openCheatSheet() {
 }
 
 function closeCheatSheet() {
-    cheatSheetModal.classList.remove('num-close'); // just helper
     cheatSheetModal.classList.remove('open');
 }
 
@@ -498,13 +570,11 @@ function goHome() {
 }
 
 function initTheme() {
-    const savedTheme = localStorage.getItem('journalism_theme') || 'light';
+    const savedTheme = localStorage.getItem('journalism_theme') || 'dark';
     if (savedTheme === 'dark') {
         document.body.classList.add('dark-theme');
-        themeToggleBtn.querySelector('i').className = 'fa-solid fa-sun';
     } else {
         document.body.classList.remove('dark-theme');
-        themeToggleBtn.querySelector('i').className = 'fa-solid fa-moon';
     }
 }
 
@@ -512,5 +582,4 @@ function toggleTheme() {
     document.body.classList.toggle('dark-theme');
     const isDark = document.body.classList.contains('dark-theme');
     localStorage.setItem('journalism_theme', isDark ? 'dark' : 'light');
-    themeToggleBtn.querySelector('i').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
 }
