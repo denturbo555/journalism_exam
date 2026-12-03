@@ -908,3 +908,45 @@ textarea:focus {
 .nav-grid-stats {
     color: var(--text-muted);
 }
+/* Мобильная адаптация (как в референсе) */
+@media (max-width: 768px) {
+    .main-wrapper {
+        margin: 1rem auto;
+        padding: 0 0.5rem;
+    }
+    .main-card {
+        padding: 1.25rem 1rem;
+        border-radius: 16px;
+    }
+    .mode-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    .bottom-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.25rem;
+    }
+    .actions-column {
+        width: 100%;
+        min-width: unset;
+    }
+    .nav-grid-cells {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+    }
+    .nav-item {
+        font-size: 12px;
+    }
+    .hero-title {
+        font-size: 1.4rem;
+    }
+    .hero-subtitle {
+        font-size: 0.85rem;
+    }
+    .quiz-controls-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+    }
+}
